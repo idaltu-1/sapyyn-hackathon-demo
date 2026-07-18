@@ -6,7 +6,7 @@ Sapyyn helps practices receive, prioritize, and track referrals. This focused de
 
 - **Source:** https://github.com/idaltu-1/sapyyn-hackathon-demo
 - **Production product:** https://portal.sapyyn.com
-- **Demo video:** [Watch the 48-second Sapyyn demo on YouTube](https://youtu.be/GJwScHLQC_o)
+- **Demo video:** [Watch the 48-second narrated Sapyyn demo on YouTube](https://youtu.be/SlIyZH75m0w)
 
 > This repository is a purpose-built demo. It contains synthetic records only, no real patients or providers, no PHI, and no credentials. It is not the production Sapyyn codebase and is not for clinical use.
 
