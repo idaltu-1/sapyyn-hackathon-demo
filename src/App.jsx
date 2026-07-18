@@ -20,13 +20,13 @@ export default function App() {
           <div className="brand-name">Sapyyn</div>
         </div>
         {NAV.map(n => (
-          <div key={n.id} className={`nav-item ${view === n.id ? 'active' : ''}`} onClick={() => setView(n.id)}>
+          <button key={n.id} type="button" className={`nav-item ${view === n.id ? 'active' : ''}`} onClick={() => setView(n.id)}>
             {n.label}
-          </div>
+          </button>
         ))}
         <div className="nav-spacer" />
         <div className="nav-foot">
-          Demo build. Synthetic data only.<br />PHI access is logged.
+          Public demo. Synthetic data only.<br />Not for clinical use.
         </div>
       </aside>
 
@@ -52,14 +52,14 @@ function Overview({ rows }) {
         <Stat label="Converted" value={m.converted} />
       </div>
       <div className="banner mt-3">
-        Designed with healthcare privacy and security controls. Authorized staff only. Your role cannot export patient PHI.
+        Demonstration environment. Every record is synthetic; do not enter personal or health information.
       </div>
       <div className="card mt-3">
         <div className="between">
           <h3>Recent referrals</h3>
           <span className="tag">AI triage: {AI_LABEL}</span>
         </div>
-        <div className="mt-2">
+        <div className="table-scroll mt-2">
           <ReferralTable rows={rows.slice(0, 5)} />
         </div>
       </div>
@@ -113,7 +113,7 @@ function Referrals({ rows, setRows }) {
           <div className="subtle mt-1">Track each referral from new to converted.</div>
         </div>
       </div>
-      <div className="card mt-3" style={{ padding: 0, overflow: 'hidden' }}>
+      <div className="card table-card mt-3" style={{ padding: 0 }}>
         <table>
           <thead>
             <tr><th>Patient</th><th>Confirmation</th><th>Urgency</th><th>Source</th><th>Status</th><th></th></tr>
@@ -174,7 +174,7 @@ function ReferralDetail({ referral, onUrgency }) {
         <span className="tag" style={{ marginLeft: '0.6rem' }}>{AI_LABEL}</span>
       </div>
 
-      {error && <div className="ai-out" style={{ color: 'var(--urgent)' }}>Could not reach GPT-5.6: {error}. Check your OpenAI key in .env, or clear it to use the built-in mock.</div>}
+      {error && <div className="ai-out" style={{ color: 'var(--urgent)' }}>Could not run GPT-5.6 triage: {error}. Check the server-side configuration, or remove it to use the built-in mock.</div>}
 
       {result && (
         <div className="ai-out">
@@ -199,9 +199,9 @@ function PublicForm({ onSubmit }) {
 
   function submit(e) {
     e.preventDefault()
-    const conf = 'SPY-' + Math.floor(1000 + Math.random() * 9000)
+    const conf = 'DEMO-' + Math.floor(1000 + Math.random() * 9000)
     const r = {
-      id: 'r' + Date.now(), confirmation: conf, patient: name || 'New patient',
+      id: 'r' + Date.now(), confirmation: conf, patient: name || 'Synthetic new patient',
       urgency: 'soon', source: 'web form', status: 'new',
       created: new Date().toISOString().slice(0, 10), note: note || 'Submitted via public form.'
     }
@@ -223,7 +223,7 @@ function PublicForm({ onSubmit }) {
           ) : (
             <form onSubmit={submit}>
               <label className="field">Your name
-                <input value={name} onChange={e => setName(e.target.value)} placeholder="First name, last initial" />
+                <input value={name} onChange={e => setName(e.target.value)} placeholder="Synthetic patient name" required />
               </label>
               <label className="field">What is going on? (optional)
                 <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Tell us what happened and any questions you have." />

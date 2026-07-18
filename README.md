@@ -1,61 +1,94 @@
 # Sapyyn hackathon demo
 
-A stripped, public-safe demo of the **Sapyyn** dental referral and network management platform, with a **GPT-5.6 powered referral triage agent** at its core, built with **OpenAI Codex**.
+A public-safe demonstration of the **Sapyyn** dental referral workflow, with a secure **GPT-5.6 referral-triage integration** and a credential-free deterministic mode for reviewers.
 
-Sapyyn connects general dentists, specialists, and patients. Referrals are created via QR codes, NFC tap cards, 6-digit codes, or a public web form, then tracked through a pipeline (new to converted). This demo focuses on one high-value workflow and adds an AI triage step: GPT-5.6 reads an incoming referral note and proposes an urgency level, a plain-language summary, medical coordination flags, and a warm, no-pressure message the practice can send the patient.
+Sapyyn helps practices receive, prioritize, and track referrals. This focused demo shows a referral pipeline, a synthetic public intake form, status management, and structured AI triage that proposes urgency, summarizes the referral, identifies coordination flags, and drafts a warm scheduling message.
 
-Live product: https://portal.sapyyn.com
+- **Source:** https://github.com/idaltu-1/sapyyn-hackathon-demo
+- **Production product:** https://portal.sapyyn.com
+- **Demo video:** pending public YouTube upload
 
-> This repository is a purpose-built demo. It contains **synthetic data only** — no real patients, no real providers, no PHI, no secrets. It is not the production Sapyyn codebase.
+> This repository is a purpose-built demo. It contains synthetic records only, no real patients or providers, no PHI, and no credentials. It is not the production Sapyyn codebase and is not for clinical use.
 
 ## How Codex and GPT-5.6 were used
 
-> Action required: edit this section so it matches exactly what you did. The two claims below must be true. Do not claim Codex built code you wrote another way.
+### OpenAI Codex: development and release engineering
 
-**OpenAI Codex (development):** Codex was used as the coding agent to scaffold and iterate this demo — generating the React portal shell, the referral pipeline and status controls, the public referral form, and the GPT-5.6 triage client in `src/ai.js`. Development was driven through natural-language prompts to Codex, with the tokens and copy taken from the Sapyyn design system. (Describe your specific Codex workflow here: what you prompted, what it generated, what you refined.)
+Codex was used as an engineering agent to turn the supplied prototype into a public-release repository. In this repository, Codex:
 
-**GPT-5.6 (product runtime):** GPT-5.6 is the model behind the referral triage agent. When staff open a referral and click **Run GPT-5.6 triage**, the note is sent to GPT-5.6 (`src/ai.js`), which returns structured JSON: an urgency classification (routine, soon, urgent, emergency), a one-sentence summary, medical coordination flags (for example anticoagulation, diabetes, possible infection), and a compliant, no-pressure patient message. This turns an unstructured referral into a prioritized, actionable item and drafts the first patient touch.
+- audited source, dependencies, assets, documentation, and Git staging for IP, PHI, secret, and provenance risk;
+- replaced realistic-looking sample identities with unmistakably synthetic records;
+- moved the OpenAI credential boundary out of browser code and into a local server-side proxy;
+- added deterministic public-demo behavior, response normalization, safety tests, and dependency notices;
+- corrected unsupported privacy claims and documented the exact demo/runtime boundary;
+- ran the build, tests, dependency audit, secret scan, and public-repository verification before pushing.
 
-## Where the AI lives
+The work was driven by natural-language requirements and then checked against the actual files and build output. Codex did not rewrite the private production repository or publish its history.
 
-The AI core is [`src/ai.js`](src/ai.js). It calls GPT-5.6 through an OpenAI-compatible chat completions endpoint and requests a JSON response that drives the urgency chip, summary, flags, and suggested message in the UI. If no API key is configured, the app falls back to a small deterministic mock so reviewers can click through without credentials.
+### GPT-5.6: product runtime
+
+The live AI path targets GPT-5.6 through the server-side development proxy in [`vite.config.js`](vite.config.js). When configured, the referral note is sent with a constrained system prompt and the model returns structured JSON containing:
+
+- `urgency`: routine, soon, urgent, or emergency;
+- a one-sentence plain-language summary;
+- medical coordination flags;
+- a warm, no-pressure scheduling message that does not diagnose or promise outcomes.
+
+The browser integration in [`src/ai.js`](src/ai.js) validates and limits the returned fields before rendering them. The public build does not contain an API key. Without a secure proxy, the UI clearly labels and uses a deterministic fallback so judges can complete the workflow without credentials.
+
+**Verification boundary:** the deterministic path, secure credential boundary, tests, and production build are verified in this repository. A live GPT-5.6 response requires an event-authorized API key and model ID in `.env.local`; no credential is included here.
 
 ## Run it
 
+Requirements: Node.js 20.19 or later (or Node.js 22.12 or later).
+
 ```bash
-npm install
+npm ci
+npm test
 npm run dev
 ```
 
-Open the printed local URL (default http://localhost:5173).
+Open the printed local URL, normally `http://localhost:5173`.
 
-To enable live GPT-5.6 output:
+### Enable live GPT-5.6 locally
 
 ```bash
-cp .env.example .env
-# then put your OpenAI API key in .env
+cp .env.example .env.local
+# Add an event-authorized OpenAI API key and exact model ID to .env.local.
+npm run dev
 ```
 
-`.env` values:
+The key is read only by the Vite development server. It is never exposed through a `VITE_*` variable or included in the browser bundle.
 
-| var | default | meaning |
-| --- | --- | --- |
-| `VITE_OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint |
-| `VITE_OPENAI_MODEL` | `gpt-5.6` | model name (set the exact id the event provides) |
-| `VITE_OPENAI_API_KEY` | _none_ | your key. Never commit it |
-
-Security note: a browser-exposed key is fine for local review only. For any public deployment, proxy the call through a small backend and point `VITE_OPENAI_BASE_URL` at that proxy so the key never ships to the client.
+For a hosted demo, deploy a server-side endpoint with the same `{ "note": "..." }` request and structured response contract, then set `VITE_AI_PROXY_URL` to that endpoint. Never put an API key in a `VITE_*` variable.
 
 ## What to try
 
-1. **Overview** — practice metrics and recent referrals.
-2. **Referrals** — open any referral, click **Run GPT-5.6 triage**, watch the model set urgency, summarize, flag medical considerations, and draft a patient message. Change status through the pipeline.
-3. **Public referral form** — submit a synthetic referral and watch it land in the pipeline with a confirmation code.
+1. **Overview:** review referral totals and the visible AI mode.
+2. **Referrals:** open a synthetic referral, run triage, inspect urgency/summary/flags/message, and move the referral through the status pipeline.
+3. **Public referral form:** submit synthetic information and confirm that the new referral appears in the pipeline with a demo confirmation code.
 
-## Tech
+## Verification
 
-React + Vite. Design tokens taken from the Sapyyn design system. Fonts (Inter, JetBrains Mono) load from Google Fonts. No other third-party assets.
+```bash
+npm test
+npm run build
+npm audit
+```
+
+The public-safety tests assert that seed records are explicitly synthetic, browser code cannot accept an OpenAI key, the HTML makes no third-party asset request, and publication TODOs do not return.
+
+## Public-release documentation
+
+- [IP and compliance audit](IP_AUDIT.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Demo video shot list and rights checklist](VIDEO_SHOTLIST.md)
+- [MIT license](LICENSE)
+
+## Technology
+
+React 18 and Vite 8. The interface uses system fonts and contains no images, videos, third-party logos, icon libraries, or remote design assets.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Fonts are licensed under the SIL Open Font License by their respective authors.
+Original demo code and documentation are available under the MIT License. Third-party packages retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
